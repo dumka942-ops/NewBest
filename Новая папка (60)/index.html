@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NewBest — локальный ИИ без обучения: слово + окончание, память диалога и датасеты в папке datasets.">
+  <title>NewBest — ИИ без обучения</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Ctext x='32' y='43' font-family='Segoe UI,Arial' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3ENB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <header class="brand">
+        <div class="logo" aria-hidden="true">NB</div>
+        <div class="brand-text">
+          <h1>NewBest</h1>
+          <p>ИИ без обучения · слово + окончание</p>
+        </div>
+      </header>
+
+      <div class="side-scroll">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Датасеты <span id="dsCount" class="pill">0</span></h2>
+            <button id="reloadBtn" class="tiny" type="button" title="Перечитать папку datasets">обновить</button>
+          </div>
+          <ul id="dsList" class="ds-list"></ul>
+          <div class="row">
+            <button id="pickBtn" class="ghost wide" type="button">+ загрузить .txt</button>
+            <input id="filePicker" type="file" accept=".txt,.md,.text,.qna" multiple hidden>
+          </div>
+          <p class="hint">Положи файл в <code>datasets/</code> — подхватится сам. Или перетащи его в окно.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Память</h2>
+          <dl class="mem">
+            <dt>Имя</dt><dd id="memName">—</dd>
+            <dt>Тема</dt><dd id="memTopic">—</dd>
+            <dt>Реплик</dt><dd id="memTurns">0</dd>
+          </dl>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Строгость</h2>
+            <span id="thresholdVal" class="pill">50</span>
+          </div>
+          <input id="threshold" type="range" min="30" max="80" step="5" value="50" aria-label="Порог строгости">
+          <p class="hint" id="thresholdHint">Чем выше, тем чаще «не знаю» — и тем меньше шансов ответить не по теме.</p>
+        </section>
+
+        <details class="panel how">
+          <summary>Как это работает</summary>
+          <div class="how-body">
+            <p><b>Слово + окончание.</b> Каждое слово приводится к основе: <code>приветик → привет</code>, <code>борщом → борщ</code>. Совпадают основы — значит, тема та же.</p>
+            <p><b>Без обучения.</b> Нет нейросети и весов, которые надо тренировать. Есть датасеты и подсчёт совпадений.</p>
+            <p><b>Защита от бреда.</b> Если лучшее совпадение ниже порога, я не отвечаю, а честно говорю «не знаю» и предлагаю близкие темы.</p>
+            <p><b>Память.</b> Последние реплики и имя хранятся в браузере. Короткое «а подробнее?» я понимаю по контексту.</p>
+          </div>
+        </details>
+      </div>
+
+      <footer class="side-foot">
+        <span id="statusDot" class="dot loading" aria-hidden="true"></span>
+        <span id="statusText">загрузка…</span>
+      </footer>
+    </aside>
+
+    <main class="chat">
+      <header class="chat-head">
+        <div class="chat-title">
+          <strong>Чат</strong>
+          <span id="chatSub">датасеты не загружены</span>
+        </div>
+        <button id="clearBtn" class="ghost" type="button">Очистить</button>
+      </header>
+
+      <div id="banner" class="banner" hidden></div>
+
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <div class="composer-wrap">
+        <div id="suggestions" class="suggestions"></div>
+        <form id="form" class="composer" autocomplete="off">
+          <textarea id="input" rows="1" placeholder="Спроси что-нибудь: про приветствия, компьютер или кухню…" aria-label="Сообщение"></textarea>
+          <button id="sendBtn" class="send" type="submit" aria-label="Отправить">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M3.4 20.4l17.5-8.4a.5.5 0 000-.9L3.4 2.6a.5.5 0 00-.7.6l2.2 6.3 8.6 1.5-8.6 1.5-2.2 6.3a.5.5 0 00.7.6z" fill="currentColor"/>
+            </svg>
+          </button>
+        </form>
+        <p class="foot-hint">Enter — отправить · Shift+Enter — новая строка</p>
+      </div>
+    </main>
+  </div>
+
+  <div id="drop" class="drop" aria-hidden="true">
+    <div class="drop-inner">Отпусти <b>.txt</b> — датасет добавится</div>
+  </div>
+
+  <script src="newbest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
